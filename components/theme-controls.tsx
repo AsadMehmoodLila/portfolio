@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -49,7 +50,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const warmPage = useCallback(() => setDayPhase("warm"), []);
   const finishStrike = useCallback(() => setStrike(0), []);
   useEffect(() => {
-    if (night || !sequence) return;
+    if (night || !sequence || !slot) return;
     // Fetch the artwork during the white interval, before its first visible frame.
     for (const src of [
       "/media/fighters/martial-hero-attack1.webp",
@@ -62,8 +63,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => {
       clearTimeout(arrival);
     };
-  }, [sequence, night]);
-  useEffect(() => {
+  }, [sequence, night, slot]);
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = night ? "night" : "day";
     document.documentElement.dataset.dayPhase = night ? "warm" : dayPhase;
     document
@@ -80,11 +81,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         night,
         toggle: (animate = true) => {
           if (night) {
-            const quiet = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const quiet =
+              !animate ||
+              !slot ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches;
             setDayPhase(quiet ? "warm" : "cool");
             setStrike(0);
             setSequence((value) => quiet ? 0 : value + 1);
-          } else setStrike(0);
+          } else {
+            setSequence(0);
+            setStrike(0);
+            setDayPhase("warm");
+          }
           setNight((value) => !value);
         },
       }}

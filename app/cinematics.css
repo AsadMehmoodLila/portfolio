@@ -1,13 +1,27 @@
 .solar-cinematic {
-  position: relative;
-  height: clamp(94px, 12vh, 124px);
+  position: absolute;
+  top: 0;
   overflow: hidden;
-  background: var(--bg);
   pointer-events: none;
   contain: strict;
   --snap: cubic-bezier(.23, 1, .32, 1);
-  --orb: clamp(48px, 5vw, 66px);
-  --tear: clamp(79px, 11vh, 107px);
+  --orb: 52px;
+  --tear: 66px;
+}
+.solar-cinematic[data-compact="true"] .sun-dialogue { display: none; }
+.solar-cinematic[data-narrow="true"] {
+  --orb: 28px;
+  --tear: 35px;
+}
+.solar-cinematic[data-narrow="true"] .solar-duelist {
+  left: 16%;
+  width: 36px;
+  height: 36px;
+}
+.solar-cinematic[data-narrow="true"] .solar-quote strong {
+  font-size: .75rem;
+  -webkit-text-stroke-width: 2px;
+  text-shadow: none;
 }
 .solar-cinematic[data-started="false"] { visibility: hidden; }
 .solar-cinematic[data-started="false"] * { animation-play-state: paused !important; }
@@ -220,11 +234,13 @@
   to { opacity: 0; transform: translateX(var(--reach)) rotate(68deg) scale(.6); }
 }
 /* The cool background drains behind the real page. Text and media keep their own paint layer. */
-body:has(.solar-cinematic) { isolation: isolate; overflow-anchor: none; }
-html:has(.solar-cinematic) { overflow-anchor: none; }
-:root[data-solar-drain="active"] body::before,
-:root[data-solar-drain="active"] .solar-strip-veil {
+html:has(.solar-cinematic),
+body:has(.solar-cinematic) { overflow-anchor: none; }
+body:has(.solar-cinematic) { isolation: isolate; }
+:root[data-theme="day"][data-solar-drain="active"] body::before {
   content: "";
+  position: fixed;
+  z-index: -1;
   pointer-events: none;
   width: calc(4 * var(--well-radius));
   aspect-ratio: 1;
@@ -233,15 +249,6 @@ html:has(.solar-cinematic) { overflow-anchor: none; }
   background: radial-gradient(circle, #fffaf3 0%, #eef2f8 21% 60%, #d4dfef 85%);
   mask: url("/media/vfx/day-vortex.svg") center / contain no-repeat;
   animation: drain-palette 1120ms cubic-bezier(.34,.04,.7,.52) both;
-}
-:root[data-solar-drain="active"] body::before {
-  position: fixed;
-  z-index: -1;
-}
-.solar-strip-veil {
-  position: absolute;
-  --well-x: var(--impact-x);
-  --well-y: var(--impact-y);
 }
 @keyframes drain-palette {
   from { transform: translate(-50%, -50%) rotate(-55deg) scale(1.02); }

@@ -1,7 +1,8 @@
 {
   "checks": [
-    "1440px: cool hold, fighter returns the beam before warmth, shades fly off, punchline stays inside the navigation strip, spiral drains behind page text, warm finish, cancellation, keyboard and reduced-motion shortcuts",
-    "390px: cool hold, fighter returns the beam before warmth, shades fly off, punchline stays inside the navigation strip, spiral drains behind page text, warm finish, cancellation, keyboard and reduced-motion shortcuts",
+    "1440px: cool hold, fighter returns the beam before warmth, shades fly off, scene stays clear of navigation, stationary page and scroll position, spiral drains behind page text, Night restores the dark background immediately after Day or during the spiral, keyboard and reduced-motion shortcuts",
+    "390px: cool hold, fighter returns the beam before warmth, shades fly off, scene stays clear of navigation, stationary page and scroll position, spiral drains behind page text, Night restores the dark background immediately after Day or during the spiral, keyboard and reduced-motion shortcuts",
+    "320px: cool hold, fighter returns the beam before warmth, shades fly off, scene stays clear of navigation, stationary page and scroll position, spiral drains behind page text, Night restores the dark background immediately after Day or during the spiral, keyboard and reduced-motion shortcuts",
     "Unavailable artwork falls back to warm day"
   ],
   "errors": [],

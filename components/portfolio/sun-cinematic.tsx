@@ -41,22 +41,41 @@ export function SunCinematic({ onWarm, onComplete }: {
   }, [onWarm, onComplete]);
 
   useLayoutEffect(() => {
+    const node = root.current;
+    const header = node?.closest("header");
+    const row = header?.querySelector(".header-inner");
+    const brand = row?.querySelector(".wordmark");
+    const nav = row?.querySelector(".desktop-nav");
+    const actions = row?.querySelector(".header-actions");
+    if (!node || !header || !row || !brand || !nav || !actions) return;
+
     const place = () => {
-      const node = root.current;
-      if (!node) return;
-      const w = node.clientWidth, h = node.clientHeight;
-      const span = Math.min(580, w);
-      const start = (w - span) / 2;
-      const sunX = start + span * .14;
-      const sunY = h * .52;
+      // Fit the scene into the space between the logo and navigation controls.
+      const rowBox = row.getBoundingClientRect();
+      const rightGroup = nav.clientWidth ? nav : actions;
+      const left = brand.getBoundingClientRect().right + 5;
+      const right = rightGroup.getBoundingClientRect().left - 5;
+      const width = Math.max(0, right - left);
+      const span = Math.min(520, width);
+      const start = (width - span) / 2;
+      const sunX = start + span * .23;
+      const sunY = rowBox.height * .5;
       const x = start + span * .77;
-      const y = h * .59;
-      const bounds = node.getBoundingClientRect();
+      const y = rowBox.height * .53;
       const html = document.documentElement;
-      const cx = bounds.left + x, cy = bounds.top + y;
+      const cx = left + x, cy = rowBox.top + y;
       html.style.setProperty("--well-x", cx + "px");
       html.style.setProperty("--well-y", cy + "px");
-      html.style.setProperty("--well-radius", Math.ceil(Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy))) + "px");
+      const radius = Math.hypot(
+        Math.max(cx, innerWidth - cx),
+        Math.max(cy, innerHeight - cy),
+      );
+      html.style.setProperty("--well-radius", Math.ceil(radius) + "px");
+      node.dataset.compact = String(width < 250);
+      node.dataset.narrow = String(width < 116);
+      node.style.left = left - header.getBoundingClientRect().left + "px";
+      node.style.width = width + "px";
+      node.style.height = rowBox.height + "px";
       const dx = x - sunX, dy = y - sunY;
       for (const [key, value] of Object.entries({
         "--sun-x": sunX + "px", "--sun-y": sunY + "px",
@@ -68,7 +87,7 @@ export function SunCinematic({ onWarm, onComplete }: {
     };
     place();
     const observer = new ResizeObserver(place);
-    if (root.current) observer.observe(root.current);
+    for (const anchor of [row, brand, nav, actions]) observer.observe(anchor);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, { passive: true });
     return () => {
@@ -96,7 +115,6 @@ export function SunCinematic({ onWarm, onComplete }: {
 
   return (
     <div ref={root} className="solar-cinematic" data-started={started} aria-hidden="true">
-      <div className="solar-strip-veil" />
       <div className="solar-emitter">
         <div className="solar-charge" />
         <div className="sun-actor">
