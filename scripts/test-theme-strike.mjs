@@ -27,6 +27,11 @@ try {
         && new DOMMatrix(getComputedStyle(beam).transform).a > .15;
     });
     assert.equal(await phase(), "cool", "The beam travels before impact");
+    await page.waitForFunction(() => {
+      const bolt = document.querySelector(".solar-return");
+      return bolt && Number(getComputedStyle(bolt).opacity) > .85;
+    });
+    assert.equal(await phase(), "cool", "The returned shot warms the page when it reaches the sun");
     await warm();
     await page.waitForFunction(() => {
       const text = document.querySelector(".solar-projectile");
@@ -38,6 +43,15 @@ try {
     assert.equal(await overlay.evaluate(el => getComputedStyle(el).pointerEvents), "none");
     if (process.env.STRIKE_PREVIEW_DIR) {
       await page.screenshot({path: process.env.STRIKE_PREVIEW_DIR + "/strike-" + width + ".png"});
+    }
+    await page.waitForFunction(() => {
+      const line = document.querySelector(".sun-dialogue");
+      const shades = document.querySelector(".sun-shades");
+      return line && shades && Number(getComputedStyle(line).opacity) > .95 && Number(getComputedStyle(shades).opacity) < .05;
+    });
+    assert.equal(await page.locator(".sun-dialogue").textContent(), "I meant to do that.");
+    if (process.env.STRIKE_PREVIEW_DIR) {
+      await page.screenshot({path: process.env.STRIKE_PREVIEW_DIR + "/punchline-" + width + ".png"});
     }
     await overlay.waitFor({state: "detached"});
     assert.equal(await phase(), "warm");
@@ -59,7 +73,7 @@ try {
     assert.equal(await phase(), "warm");
     await page.waitForTimeout(3100);
     assert.equal(await overlay.count(), 0);
-    report.checks.push(width + "px: cool hold, beam before impact, legible impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts");
+    report.checks.push(width + "px: cool hold, fighter returns the beam before warmth, shades fly off, punchline appears, impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts");
     await page.close();
   }
 

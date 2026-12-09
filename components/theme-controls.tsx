@@ -37,7 +37,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (night || !sequence) return;
     // Fetch the artwork during the white interval, before its first visible frame.
     for (const src of [
-      "/media/vfx/solar-orb.webp",
+      "/media/fighters/martial-hero-attack1.webp",
       "/media/vfx/screen-tear.webp",
     ]) {
       const asset = new Image();

@@ -6,7 +6,7 @@
   pointer-events: none;
   contain: strict;
   --snap: cubic-bezier(.23, 1, .32, 1);
-  --orb: clamp(80px, 9vw, 138px);
+  --orb: clamp(62px, 5.8vw, 86px);
   --tear: clamp(130px, 16vw, 200px);
 }
 .solar-cinematic[data-started="false"] { visibility: hidden; }
@@ -22,7 +22,87 @@
   width: var(--orb);
   height: var(--orb);
 }
-.solar-sun { width: 100%; height: 100%; animation: sun-dive 2400ms both; }
+/* One little arcade sun: shades on until the reflected shot reaches it. */
+.sun-actor { position: absolute; inset: 0; animation: sun-performance 3380ms linear both; }
+.sun-rays, .sun-face { position: absolute; }
+.sun-rays {
+  inset: 0;
+  background: #d47416;
+  clip-path: polygon(50% 0,60% 18%,76% 7%,77% 26%,99% 25%,86% 46%,100% 58%,81% 65%,88% 86%,66% 80%,55% 100%,45% 85%,26% 96%,24% 76%,3% 79%,14% 57%,0 45%,19% 36%,9% 14%,34% 22%);
+}
+.sun-face {
+  inset: 15%;
+  border-radius: 48%;
+  background: #ffc547;
+  border: 2px solid #412811;
+  box-shadow: inset -4px -5px #ed9228, inset 3px 3px #ffeb93;
+}
+.sun-eyes {
+  position: absolute; width: 9%; height: 15%; left: 27%; top: 33%;
+  background: #35271d; border-radius: 50%; box-shadow: calc(var(--orb) * .22) -1px #35271d;
+}
+.sun-mouth {
+  position: absolute; left: 43%; top: 61%; width: 18%; height: 13%;
+  border-bottom: 3px solid #35271d; border-radius: 50%;
+  animation: lose-smile 100ms 1380ms steps(1,start) both;
+}
+@keyframes lose-smile { to { border: 0; border-radius: 50%; background: #57301e; transform: scale(.75,1.12); } }
+.sun-shades {
+  position: absolute; left: 13%; top: 36%; width: 74%; height: 21%;
+  display: flex; justify-content: space-between; border-top: 4px solid #241c20;
+  animation: flying-shades 680ms 1380ms linear forwards;
+}
+.sun-shades i {
+  display: block; width: 45%; height: 100%; border-radius: 0 0 45% 45%;
+  background: linear-gradient(130deg,#302c31 29%,#91c8d6 30% 38%,#302c31 39% 48%,#91c8d6 49% 52%,#302c31 53%);
+  border: 2px solid #241c20;
+}
+@keyframes flying-shades {
+  0% { transform: none; }
+  38% { transform: translate(90%,-260%) rotate(80deg); }
+  84% { opacity: 1; }
+  100% { transform: translate(220%,220%) rotate(236deg); opacity: 0; }
+}
+.sun-dialogue {
+  position: absolute; left: 83%; top: -9%; width: max-content;
+  padding: 8px 12px; border: 2px solid #35271d; border-radius: 13px 13px 13px 3px;
+  background: #fff6dc; color: #35271d; box-shadow: 2px 3px #35271d;
+  font: 700 clamp(.85rem, 1.15vw, 1.05rem)/1.2 var(--font-display), sans-serif;
+  animation: deadpan 1440ms 1790ms both;
+}
+@keyframes deadpan {
+  0% { opacity: 0; transform: translateY(5px); }
+  10%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.solar-duelist {
+  position: absolute; bottom: 39%; left: 37%; width: 112px; height: 112px;
+  animation: duelist-leap 1900ms 355ms both;
+}
+.duelist-window { width: 100%; height: 100%; overflow: hidden; transform: scaleX(-1); }
+.duelist-window img {
+  display: block; max-width: none; width: 600%; height: 100%; image-rendering: pixelated;
+  animation: parry-swing 540ms 800ms steps(5,end) both;
+}
+@keyframes parry-swing { to { transform: translateX(-83.3333%); } }
+@keyframes duelist-leap {
+  0% { opacity: 0; transform: translate(25%,52%) scale(.7); }
+  25%,72% { opacity: 1; transform: none; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-30%,65%) rotate(-14deg) scale(.55); }
+}
+.solar-return {
+  position: absolute; top: -5px; left: 0; width: 100%; height: 10px;
+  background: linear-gradient(90deg,#fff9ce 0 5%,#c1f8e3 12%,#428e76 52%,transparent 100%);
+  clip-path: polygon(0 50%,6% 0,100% 47%,100% 58%,6% 100%);
+  animation: return-shot 340ms var(--impact-time) linear both;
+}
+@keyframes return-shot {
+  0% { transform: translateX(99%) scaleX(.06); transform-origin: left; opacity: 0; }
+  12% { opacity: 1; }
+  95% { transform: translateX(0) scaleX(.28); transform-origin: left; opacity: 1; }
+  100% { opacity: 0; transform-origin: left; transform: scaleX(.06); }
+}
 .solar-charge {
   position: absolute;
   inset: 17%;
@@ -31,18 +111,20 @@
   border-radius: 50%;
   animation: draw-charge 610ms 175ms var(--snap) both;
 }
-@keyframes sun-dive {
-  0% { transform: translateY(-38vh) rotate(-36deg) scale(.22); }
-  17% { transform: translateY(4px) rotate(5deg) scale(1.06); }
-  28% { transform: rotate(12deg) scale(.78); }
-  36% { transform: translate(-5px,-4px) rotate(16deg) scale(1.24); }
-  48%, 75% { transform: rotate(27deg) scale(1); }
-  100% { transform: translateY(-38vh) rotate(54deg) scale(.42); }
-}
 @keyframes draw-charge {
   from { opacity: 0; transform: rotate(-100deg) scale(1.9); }
   35% { opacity: .95; }
   to { opacity: 0; transform: rotate(30deg) scale(.72); }
+}
+@keyframes sun-performance {
+  0% { transform: translateY(-35vh) rotate(-26deg) scale(.35); }
+  13% { transform: translateY(4px) rotate(5deg); }
+  20% { transform: translateY(0) rotate(-8deg) scale(.90); }
+  25% { transform: rotate(6deg) scale(1.10); }
+  38%,41% { transform: none; }
+  44% { transform: translate(-10%, -15%) rotate(-21deg) scale(.95,1.05); }
+  54%, 91% { transform: rotate(-8deg); }
+  100% { transform: translateY(-35vh) rotate(-16deg) scale(.7); }
 }
 .solar-beam, .solar-ray {
   position: absolute;
@@ -141,7 +223,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at var(--impact-x) var(--impact-y), transparent 10%, #ffd49980 53%, transparent 75%);
-  animation: heat-front 550ms var(--impact-time) both;
+  animation: heat-front 550ms calc(var(--impact-time) + 340ms) both;
 }
 @keyframes heat-front {
   from { opacity: 0; clip-path: circle(0 at var(--impact-x) var(--impact-y)); }
@@ -153,7 +235,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  animation: deflect-type 1510ms calc(var(--impact-time) - 215ms) linear both;
+  animation: deflect-type 950ms calc(var(--impact-time) - 134ms) linear both;
 }
 .solar-quote {
   color: #241913;
@@ -163,16 +245,6 @@
   font-style: italic;
   line-height: .91;
   transform: translateY(-10%) rotate(-8deg);
-}
-.solar-quote span {
-  display: table;
-  margin: 0 auto 4px;
-  background: #28201c;
-  color: #ffe5aa;
-  padding: 4px 9px;
-  font-size: clamp(.68rem, 1vw, .84rem);
-  font-weight: 700;
-  letter-spacing: .12em;
 }
 .solar-quote strong {
   display: block;
