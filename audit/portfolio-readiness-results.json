@@ -1,59 +1,59 @@
 {
   "checks": [
-    "320px night: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
-    "320px day: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
-    "390px night: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
-    "390px day: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
-    "1440px night: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
-    "1440px day: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D"
+    "320px night: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
+    "320px day: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
+    "390px night: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
+    "390px day: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
+    "1440px night: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D",
+    "1440px day: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D"
   ],
   "errors": [],
   "layouts": [
     {
       "width": 320,
-      "height": 4488,
-      "work": 698,
-      "services": 1405,
+      "height": 4431,
+      "work": 578,
+      "services": 1259,
       "overflow": false,
       "theme": "night"
     },
     {
       "width": 320,
-      "height": 4488,
-      "work": 698,
-      "services": 1405,
+      "height": 4431,
+      "work": 578,
+      "services": 1259,
       "overflow": false,
       "theme": "day"
     },
     {
       "width": 390,
-      "height": 4110,
-      "work": 668,
-      "services": 1355,
+      "height": 4264,
+      "work": 548,
+      "services": 1209,
       "overflow": false,
       "theme": "night"
     },
     {
       "width": 390,
-      "height": 4110,
-      "work": 668,
-      "services": 1355,
+      "height": 4264,
+      "work": 548,
+      "services": 1209,
       "overflow": false,
       "theme": "day"
     },
     {
       "width": 1440,
-      "height": 2965,
-      "work": 651,
-      "services": 1162,
+      "height": 2964,
+      "work": 607,
+      "services": 1115,
       "overflow": false,
       "theme": "night"
     },
     {
       "width": 1440,
-      "height": 2965,
-      "work": 651,
-      "services": 1162,
+      "height": 2964,
+      "work": 607,
+      "services": 1115,
       "overflow": false,
       "theme": "day"
     }

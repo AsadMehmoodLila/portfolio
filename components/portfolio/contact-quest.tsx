@@ -15,7 +15,7 @@ import {
   Sword,
   TreeStructure,
 } from "@phosphor-icons/react";
-import { identity, services } from "@/data/portfolio";
+import { identity, services, systemShowcases } from "@/data/portfolio";
 import { contactDelivery } from "@/data/contact";
 import {
   clearEnquiryDraft,
@@ -33,6 +33,7 @@ const choices = [
   })),
   { id: "other", title: "Fix or connect a system", icon: Code },
 ];
+const enquirySubjects = [...choices, ...systemShowcases];
 const budgets = [
   "Under $100",
   "$100–300",
@@ -79,7 +80,7 @@ export function ContactQuest() {
     mounted.current = true;
     const saved = readEnquiryDraft();
     if (saved) {
-      const validService = choices.some((item) => item.id === saved.service);
+      const validService = enquirySubjects.some((item) => item.id === saved.service);
       setService(validService ? saved.service : "");
       setBudget(
         budgets.includes(saved.budget) ? saved.budget : "Let’s discuss",
@@ -97,7 +98,7 @@ export function ContactQuest() {
     }
     const selected = new URLSearchParams(location.search).get("service");
     if (
-      choices.some((item) => item.id === selected) &&
+      enquirySubjects.some((item) => item.id === selected) &&
       selected !== saved?.service
     ) {
       setService(selected!);
@@ -123,7 +124,15 @@ export function ContactQuest() {
     if (status === "sent" || confirmed.current) clearEnquiryDraft();
     else saveEnquiryDraft({ step, service, budget, timing, details, email });
   }, [draftReady, step, service, budget, timing, details, email, status]);
+  function clearServiceLink() {
+    const url = new URL(location.href);
+    if (url.searchParams.has("service")) {
+      url.searchParams.delete("service");
+      history.replaceState(history.state, "", url);
+    }
+  }
   function discardDraft() {
+    clearServiceLink();
     clearEnquiryDraft();
     latestDraft.current = {
       step: 0,
@@ -215,7 +224,7 @@ export function ContactQuest() {
         signal: controller.signal,
         body: JSON.stringify({
           email: email.trim(),
-          service: choices.find((item) => item.id === service)?.title,
+          service: summary,
           budget_usd: budget,
           timing,
           message: details.trim(),
@@ -259,7 +268,7 @@ export function ContactQuest() {
       pending.current = false;
     }
   }
-  const summary = choices.find((item) => item.id === service)?.title;
+  const summary = enquirySubjects.find((item) => item.id === service)?.title;
   return (
     <div className="contact-quest">
       <div
@@ -349,6 +358,7 @@ export function ContactQuest() {
                           className="quest-service"
                           aria-pressed={service === item.id}
                           onClick={(event) => {
+                            clearServiceLink();
                             setService(item.id);
                             move(1, event.detail === 0);
                           }}
@@ -368,7 +378,7 @@ export function ContactQuest() {
                     <span>02 / 03</span>
                     <h2>Give it a direction</h2>
                     <p>
-                      Rough answers are fine. This is a brief, not a booking.
+                      {summary} · A rough budget and timeframe are enough.
                     </p>
                   </div>
                   <fieldset className="quest-options">

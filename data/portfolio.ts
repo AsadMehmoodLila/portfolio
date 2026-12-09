@@ -16,7 +16,6 @@ export type SystemShowcase = {
   id: string;
   title: string;
   duration: string;
-  serviceId: string;
   media: Media;
 };
 
@@ -25,36 +24,33 @@ export const systemShowcases: readonly SystemShowcase[] = [
     id: "combat-system",
     title: "Combat System",
     duration: "3:01",
-    serviceId: "combat",
     media: {
       poster: "/media/work/combat-system/poster.webp",
       alt: "Combat System by ScriptLilla — R15 Roblox melee arena duel, Storm Nova, Shadow Clones and Crimson Warden Boss",
       youtube: "https://youtu.be/-KMTPB3FNyk",
-      summary: "R15 melee combos, parries, shadow clones, and multi-phase boss AI.",
+      summary: "Chain attacks, parry a hit and fight a boss that changes tactics.",
     },
   },
   {
     id: "football-system",
     title: "Football System",
     duration: "2:28",
-    serviceId: "rounds",
     media: {
       poster: "/media/work/football-system/poster.webp",
       alt: "Pro Football System by ScriptLilla — Roblox soccer ball physics, skill moves, diving goalkeepers and 5v5 Blue vs Red match",
       youtube: "https://youtu.be/AA5BxV-6s6g",
-      summary: "Server-driven ball physics, skill moves, diving goalkeepers, synced stadium scoreboards, and 5v5 match flow.",
+      summary: "Watch a keeper dive and the scoreboard update in a 5v5 match.",
     },
   },
   {
     id: "painting-system",
     title: "Painting System",
     duration: "0:47",
-    serviceId: "data",
     media: {
       poster: "/media/work/painting-system/poster.webp",
       alt: "Painting System by ScriptLilla — multiplayer 2D pixel canvas and drawing tools in Roblox",
       youtube: "https://youtu.be/x10NhMGnTME",
-      summary: "Multiplayer 2D pixel canvas with live replication, custom UI, and save/load.",
+      summary: "Draw together on a pixel canvas, then save and reload the artwork.",
     },
   },
 ] as const;
@@ -353,7 +349,7 @@ export const questions = [
   {
     question: "What is the best way to contact you?",
     answer:
-      "Join the linked Discord server and ask for ScriptLilla about a commission, or use email for a longer brief. The short contact flow can send an enquiry to my inbox through Formspree. You can also join the Discord server or email me directly.",
+      "Ask for @scriptlilla in the Discord server, or send a private brief using the enquiry form. Both links are on the contact page.",
   },
 ];
 

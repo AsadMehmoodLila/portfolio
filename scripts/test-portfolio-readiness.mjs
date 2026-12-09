@@ -64,21 +64,14 @@ try {
       assert(!layout.overflow);
       assert.equal(modelRequests.length, 0, "No automatic 3D download");
       report.layouts.push({ ...layout, theme });
-      await page.locator(".service-scope").first().locator("summary").click();
-      assert(
-        await page
-          .locator(".service-scope")
-          .first()
-          .evaluate((el) => el.open),
-      );
+      assert.equal(await page.locator(".showcase-card .video-facade").count(), 3);
       await page
-        .locator(".service")
-        .first()
-        .getByRole("link", { name: "Discuss Combat & abilities" })
+        .getByRole("link", { name: "Request a similar system: Football System" })
         .click();
       await page
         .getByRole("heading", { name: "Give it a direction" })
         .waitFor();
+      assert.match(await page.locator(".quest-heading").innerText(), /Football System/);
       assert(
         await page
           .getByRole("link", { name: "Email directly", exact: true })
@@ -124,7 +117,7 @@ try {
           .isVisible(),
       );
       report.checks.push(
-        `${width}px ${theme}: work first, readable service scope, prefilled enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D`,
+        `${width}px ${theme}: work first, playable showcase buttons, showcase-specific enquiry, direct email, optional certificates with focus return, honest case page and no roaming decorations or automatic 3D`,
       );
       await context.close();
     }

@@ -3131,22 +3131,26 @@ h2 {
 .showcase-card {
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid var(--line);
-  transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
-}
-.showcase-card:hover,
-.showcase-card:focus-within {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  min-width: 0;
 }
 .showcase-card .video-frame {
   aspect-ratio: 16 / 9;
   border-radius: 9px;
 }
+.showcase-card .play-button {
+  inset: auto auto 10px 10px;
+  width: 38px;
+  height: 32px;
+  border-radius: 5px;
+  background: #10151e;
+  color: #fff;
+}
+.showcase-card .play-button svg { width: 16px; }
+.showcase-card .video-facade:is(:hover, :focus-visible) .play-button {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.showcase-card .video-frame:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .video-duration {
   position: absolute;
   right: 10px;
@@ -3168,10 +3172,18 @@ h2 {
 }
 .showcase-card-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 14px 4px 4px;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 16px;
+}
+.showcase-card-bar p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .91rem;
+  line-height: 1.6;
+  max-width: 43ch;
 }
 .showcase-card-bar h3 {
   font-size: clamp(1rem, 0.85rem + 0.5vw, 1.2rem);
@@ -3179,14 +3191,14 @@ h2 {
   margin: 0;
 }
 .showcase-card-bar .link-action {
-  font-size: 0.8rem;
-  min-height: 36px;
-  white-space: nowrap;
+  margin-top: auto;
+  font-size: 0.85rem;
+  min-height: 44px;
 }
 .service-pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   margin-top: 26px;
 }
@@ -3307,5 +3319,22 @@ h2 {
 @container (max-width: 480px) {
   .process-flow {
     grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid var(--line-soft);
   }
+  .process-card {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    column-gap: 16px;
+    row-gap: 2px;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: transparent;
+    transform: none;
+  }
+  .process-card-top { grid-row: span 2; align-self: center; margin: 0; }
+  .process-icon-badge { width: 32px; height: 32px; border: 0; background: transparent; }
+  .process-step-chip { display: none; }
 }

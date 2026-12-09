@@ -54,8 +54,8 @@ export function PortfolioHome() {
             <span>For your next game</span>
           </h1>
           <p>
-            I’m Asad, also known as ScriptLilla. I build gameplay systems and
-            connect player data, interfaces and game loops.
+            I’m Asad, the scripter behind ScriptLilla. From a keeper’s dive to a
+            perfectly timed parry, I build the systems players get their hands on.
           </p>
           <div className="hero-actions">
             <Link className="button" href="/contact/" prefetch={false}>
@@ -78,7 +78,6 @@ export function PortfolioHome() {
       >
         <div className="section-heading work-heading">
           <h2 id="work-title">Selected work</h2>
-          <p>Published Roblox work, with my role and project details.</p>
         </div>
         <div
           className={`work-grid ${projects.length === 1 ? "single-work" : ""}`}
@@ -147,8 +146,8 @@ export function PortfolioHome() {
         className="services-section section shell"
         aria-labelledby="services-title"
       >
-        <div className="section-heading section-heading-centered">
-          <h2 id="services-title">What do you need built?</h2>
+        <div className="section-heading">
+          <h2 id="services-title">Gameplay demos</h2>
         </div>
 
         <div className="showcase-grid-wrap">
@@ -162,14 +161,17 @@ export function PortfolioHome() {
                   compact
                 />
                 <div className="showcase-card-bar">
-                  <h3>{item.title}</h3>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.media.summary}</p>
+                  </div>
                   <Link
-                    href={`/contact/?service=${item.serviceId}`}
+                    href={`/contact/?service=${item.id}`}
                     prefetch={false}
                     className="link-action"
-                    aria-label={`Commission ${item.title}`}
+                    aria-label={`Request a similar system: ${item.title}`}
                   >
-                    Build similar <ArrowUpRight size={16} aria-hidden />
+                    Request a similar system <ArrowUpRight size={16} aria-hidden />
                   </Link>
                 </div>
               </article>
@@ -210,7 +212,7 @@ export function PortfolioHome() {
         className="process-section section shell"
         aria-labelledby="process-title"
       >
-        <div className="section-heading section-heading-centered">
+        <div className="section-heading">
           <h2 id="process-title">How a commission works</h2>
         </div>
         <div className="process-flow-wrap">
