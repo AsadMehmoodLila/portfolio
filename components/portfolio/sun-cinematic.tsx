@@ -1,196 +1,97 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
-export function SunCinematic({
-  quiet: initialQuiet,
-  onWarm,
-  onComplete,
-}: {
-  quiet: boolean;
+const impactMs = 1040;
+const sparks = [-155, -118, -71, -40, -15, 24, 58, 116, 158];
+const fan = [-34, -18, -8, 11, 26, 45];
+
+export function SunCinematic({ onWarm, onComplete }: {
   onWarm: () => void;
   onComplete: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const [reduced, setReduced] = useState(false);
-  const [phase, setPhase] = useState("arrival");
   const [started, setStarted] = useState(false);
-  const quiet = initialQuiet || reduced;
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => {
-      media.removeEventListener("change", update);
+    let active = true;
+    const finish = () => {
+      if (!active) return;
+      active = false;
+      onWarm();
+      onComplete();
     };
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    Promise.all(
-      ["/media/vfx/solar-orb.webp", "/media/vfx/screen-tear.webp"].map(
-        (src) => {
-          const image = new Image();
-          image.src = src;
-          return image.decode();
-        },
-      ),
-    )
-      .then(() => {
-        if (alive) setStarted(true);
-      })
-      .catch(() => {
-        if (alive) {
-          onWarm();
-          onComplete();
-        }
-      });
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const visibility = () => { if (document.hidden) finish(); };
+    const preference = () => { if (motion.matches) finish(); };
+    motion.addEventListener("change", preference);
+    document.addEventListener("visibilitychange", visibility);
+    const watchdog = window.setTimeout(finish, 4500);
+    const images = Array.from(root.current?.querySelectorAll("img") ?? []);
+    Promise.all(images.map(image => image.decode())).then(() => {
+      if (motion.matches || document.hidden) finish();
+      else if (active) setStarted(true);
+    }, finish);
     return () => {
-      alive = false;
+      active = false;
+      clearTimeout(watchdog);
+      motion.removeEventListener("change", preference);
+      document.removeEventListener("visibilitychange", visibility);
     };
   }, [onWarm, onComplete]);
-  useEffect(() => {
-    if (!started) return;
-    const cues = [
-      setTimeout(() => setPhase("beams"), 450),
-      setTimeout(() => setPhase("impact"), 700),
-      setTimeout(onWarm, 1300),
-      setTimeout(() => setPhase("consuming"), 1650),
-      setTimeout(() => setPhase("closing"), 2200),
-      setTimeout(onComplete, 2700),
-    ];
-    return () => cues.forEach(clearTimeout);
-  }, [started, onWarm, onComplete]);
+
   useLayoutEffect(() => {
     const place = () => {
-      if (!root.current) return;
+      const node = root.current;
+      if (!node) return;
+      const w = node.clientWidth, h = node.clientHeight;
       const hero = document.querySelector(".hero")?.getBoundingClientRect();
-      const visual = document
-        .querySelector(".hero-visual")
-        ?.getBoundingClientRect();
-      const dock = document
-        .querySelector(".system-dock")
-        ?.getBoundingClientRect();
-      const mobile = innerWidth <= 700;
-      const diameter = mobile ? 150 : Math.min(200, innerWidth * 0.15);
-      const clamp = (n: number, min: number, max: number) =>
-        Math.min(max, Math.max(min, n));
-      // The impact belongs to the empty lower-left area, never the avatar stage.
-      const x = mobile
-        ? 85
-        : hero
-          ? hero.left + hero.width * 0.49
-          : innerWidth * 0.35;
-      const y = clamp(
-        mobile
-          ? innerHeight - 95
-          : hero
-            ? hero.bottom - 105
-            : innerHeight * 0.67,
-        210,
-        Math.min(
-          innerHeight - diameter * 0.56,
-          !mobile && dock ? dock.top - diameter / 2 - 14 : Infinity,
-        ),
-      );
-      const safeX =
-        visual && !mobile ? Math.min(x, visual.left - diameter * 0.55) : x;
-      const sunX = mobile
-        ? 65
-        : hero
-          ? hero.left + hero.width * 0.12
-          : innerWidth * 0.15;
-      const sunY = mobile ? 125 : Math.max(130, hero ? hero.top + 45 : 150);
-      const angle = (Math.atan2(y - sunY, safeX - sunX) * 180) / Math.PI;
-      const styles = root.current.style;
+      const stage = document.querySelector(".hero-visual")?.getBoundingClientRect();
+      const inHero = hero && hero.bottom > h * 0.36 && hero.top < h * 0.4;
+      const mobile = w <= 700;
+      const sunX = mobile ? 50 : Math.max(54, (inHero ? hero.left : w * 0.12) + 12);
+      const sunY = Math.min(h * 0.29, mobile ? 118 : 146);
+      const x = mobile ? w * 0.41 : inHero && stage ? Math.min(w * 0.49, stage.left - 104) : w * 0.48;
+      const y = mobile ? h * 0.72 : inHero ? Math.max(h * 0.43, Math.min(hero.bottom - 30, h * 0.73)) : h * 0.6;
+      const dx = x - sunX, dy = y - sunY;
       for (const [key, value] of Object.entries({
-        "--impact-x": `${safeX}px`,
-        "--impact-y": `${y}px`,
-        "--hole-size": `${diameter}px`,
-        "--sun-x": `${sunX}px`,
-        "--sun-y": `${sunY}px`,
-        "--beam-length": `${Math.hypot(safeX - sunX, y - sunY)}px`,
-        "--beam-angle": `${angle}deg`,
-      }))
-        styles.setProperty(key, value);
-      const ends = [
-        [-0.05, 0.9],
-        [0.18, 1.1],
-        [0.48, 1.1],
-        [0.82, 1.1],
-        [1.08, 0.9],
-        [1.08, 0.57],
-        [1.08, 0.24],
-      ];
-      root.current
-        .querySelectorAll<HTMLElement>(".solar-ray")
-        .forEach((ray, index) => {
-          const [rx, ry] = ends[index];
-          const dx = innerWidth * rx - sunX,
-            dy = innerHeight * ry - sunY;
-          ray.style.setProperty(
-            "--ray-angle",
-            `${(Math.atan2(dy, dx) * 180) / Math.PI}deg`,
-          );
-          ray.style.setProperty("--ray-length", `${Math.hypot(dx, dy)}px`);
-          ray.style.setProperty("--ray-delay", `${index * 15}ms`);
-        });
-      root.current.dataset.placed = "true";
+        "--sun-x": sunX + "px", "--sun-y": sunY + "px",
+        "--impact-x": x + "px", "--impact-y": y + "px",
+        "--bearing": Math.atan2(dy, dx) + "rad",
+        "--distance": Math.hypot(dx, dy) + "px",
+        "--impact-time": impactMs + "ms",
+      })) node.style.setProperty(key, value);
     };
     place();
     window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, { passive: true });
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place);
-    };
+    return () => window.removeEventListener("resize", place);
   }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    const impact = window.setTimeout(onWarm, impactMs);
+    const end = window.setTimeout(onComplete, 2580);
+    return () => { clearTimeout(impact); clearTimeout(end); };
+  }, [started, onWarm, onComplete]);
+
   return (
-    <div
-      ref={root}
-      className="solar-cinematic"
-      data-motion={quiet ? "reduced" : "full"}
-      data-phase={phase}
-      data-started={started}
-      aria-hidden="true"
-    >
+    <div ref={root} className="solar-cinematic" data-started={started} aria-hidden="true">
       <div className="solar-warmth" />
-      <div className="solar-ray-field">
-        {Array.from({ length: 7 }, (_, index) => (
-          <div key={index} className="solar-ray">
-            <span />
-          </div>
-        ))}
+      <div className="solar-emitter">
+        <div className="solar-charge" />
+        <img className="solar-sun" src="/media/vfx/solar-orb.webp" alt="" width={320} height={320} />
       </div>
-      <div className="solar-beam">
-        <div className="solar-beam-core" />
-      </div>
-      <div className="solar-sun-position">
-        <img
-          className="solar-sun"
-          src="/media/vfx/solar-orb.webp"
-          alt=""
-          width={320}
-          height={320}
-        />
-      </div>
+      {fan.map((angle, i) => (
+        <div key={angle} className="solar-ray" style={{ "--spread": angle + "deg", "--lag": (i % 3) * 32 + "ms" } as CSSProperties}><i /></div>
+      ))}
+      <div className="solar-beam"><i /></div>
       <div className="solar-target">
-        <div className="solar-impact-ring" />
-        <div className="solar-portal">
-          <img
-            src="/media/vfx/screen-tear.webp"
-            alt=""
-            width={640}
-            height={640}
-          />
-        </div>
+        <img className="solar-portal" src="/media/vfx/screen-tear.webp" alt="" width={640} height={640} />
+        <div className="solar-shock" />
+        {sparks.map((angle, i) => (
+          <div key={angle} className="solar-spark" style={{ "--angle": angle + "deg", "--reach": 55 + (i % 4) * 17 + "px" } as CSSProperties}><i /></div>
+        ))}
         <div className="solar-projectile">
-          <div className="solar-quote">
-            <strong>
-              Destroyed that
-              <br />
-              <span>flashbang</span>
-            </strong>
-          </div>
+          <div className="solar-quote"><span>Flashbang</span><strong>Parried!</strong></div>
         </div>
       </div>
     </div>

@@ -18,7 +18,6 @@ const ThemeContext = createContext({
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [night, setNight] = useState(true);
   const [strike, setStrike] = useState(0);
-  const [quietStrike, setQuietStrike] = useState(false);
   const [dayPhase, setDayPhase] = useState<"cool" | "warm">("warm");
   const [sequence, setSequence] = useState(0);
   useEffect(() => {
@@ -44,7 +43,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const asset = new Image();
       asset.src = src;
     }
-    const arrival = setTimeout(() => setStrike(sequence), 120);
+    const arrival = setTimeout(() => setStrike(sequence), 3000);
     return () => {
       clearTimeout(arrival);
     };
@@ -66,13 +65,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         night,
         toggle: (animate = true) => {
           if (night) {
-            setQuietStrike(
-              !animate ||
-                matchMedia("(prefers-reduced-motion: reduce)").matches,
-            );
-            setDayPhase("cool");
+            const quiet = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+            setDayPhase(quiet ? "warm" : "cool");
             setStrike(0);
-            setSequence((value) => value + 1);
+            setSequence((value) => quiet ? 0 : value + 1);
           } else setStrike(0);
           setNight((value) => !value);
         },
@@ -82,7 +78,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       {strike > 0 && !night && (
         <SunCinematic
           key={strike}
-          quiet={quietStrike}
           onWarm={warmPage}
           onComplete={finishStrike}
         />

@@ -6,7 +6,7 @@ Updated 25 October 2026 after the whole-site critique. Mode: Experience for work
 
 Game owners need to identify the developer, inspect actual work and open a scoped enquiry. The opening names Roblox scripting directly. Selected work follows immediately, before services. On a 390px phone its image begins near 670px. The avatar provides personality without competing with the work.
 
-Homepage order: introduction → published work → compact services → process → visible biography → FAQ → contact. No repeated service dock, artificial code/combat panels, roaming characters, chapter counters or hidden biography. Proof remains the owner's next addition; planned records are never advertised as completed work.
+Homepage order: introduction â†’ published work â†’ compact services â†’ process â†’ visible biography â†’ FAQ â†’ contact. No repeated service dock, artificial code/combat panels, roaming characters, chapter counters or hidden biography. Proof remains the owner's next addition; planned records are never advertised as completed work.
 
 ## One identity
 
@@ -26,11 +26,11 @@ Chakra Petch 700 carries angular game lettering; Geist carries readable body cop
 
 ## Motion and performance
 
-The character is a local10-second silent H.264 clip with no renderer or GLB request. Desktop uses397KB at480×854; mobile uses189KB at320×568. A16KB WebP poster fills the reserved area before playback. Video plays inline while visible, pauses offscreen/hidden, and manual pause survives scrolling. Reduced-motion/data-saving visitors see a poster until activation. The native button gives click/Enter/Space pause/play without a toolbar. Failed loading keeps a still. Soft edge masks blend the source background into either theme without altering the supplied composition.
+The character is a local10-second silent H.264 clip with no renderer or GLB request. Desktop uses397KB at480Ã—854; mobile uses189KB at320Ã—568. A16KB WebP poster fills the reserved area before playback. Video plays inline while visible, pauses offscreen/hidden, and manual pause survives scrolling. Reduced-motion/data-saving visitors see a poster until activation. The native button gives click/Enter/Space pause/play without a toolbar. Failed loading keeps a still. Soft edge masks blend the source background into either theme without altering the supplied composition.
 
 Seven creator-sourced CC0 heroes appear beside hovered controls, playing one short existing attack animation. Controls and labels do not move. Sprites are pointer-inert and hidden from assistive technology. Keyboard focus/reduced motion use still frames. Touch activates one short drop or left-to-right running reaction after a genuine button tap. Alternating touch reactions finish across internal navigation, automatically clear within850ms, never intercept input and do not delay the action. Swipes/cancelled gestures do not trigger them. Reduced motion uses a still for550ms. Hover reactions clear on leaving controls; stale image decodes are discarded.
 
-Night is the default on reload, with memory-only theme continuity during internal navigation. The optional Day cue starts when both local VFX assets decode. Beams begin at 450ms, impact at 700ms, warmth at 1300ms, absorption at 1650ms, cleanup at 2700ms. The small opening clears the avatar. Keyboard/reduced motion uses still cues. Failure falls through to warm day; Night interrupts everything. No recurring roaming sequence or saved motion settings.
+Night is the default on reload, with memory-only theme continuity during internal navigation. Day opens cool for three seconds while the two local VFX assets preload. The sun drops and charges, then a beam travels to the impact point. Impact warms the palette and lands “Flashbang parried!” over a brief tear before it folds shut. Keyboard and reduced-motion activation switch directly to warm day. Missing artwork falls back to warm day and Night cancels the sequence. No recurring roaming sequence or saved motion settings.
 
 ## Interaction and content
 
@@ -40,4 +40,4 @@ Future proof is data-driven: local video with captions or privacy-enhanced YouTu
 
 ## Verification limits
 
-Chromium/axe, native keyboard interaction, 320–1440px layouts, both themes and mocked delivery are tested. Automated accessibility tests are evidence, not WCAG/ADA certification. Future videos require captions, permission and signed-out playback checks. The research-pack screenshots informed hierarchy; competitor scenes, marks and claims were not copied.
+Chromium/axe, native keyboard interaction, 320â€“1440px layouts, both themes and mocked delivery are tested. Automated accessibility tests are evidence, not WCAG/ADA certification. Future videos require captions, permission and signed-out playback checks. The research-pack screenshots informed hierarchy; competitor scenes, marks and claims were not copied.

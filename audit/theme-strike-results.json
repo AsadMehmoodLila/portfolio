@@ -1,10 +1,8 @@
 {
   "checks": [
-    "1440px full: immediate cue, decoded assets before playback, visible beams before warmth, automatic cleanup and rapid cancellation",
-    "1440px quiet: immediate cue, decoded assets before playback, visible beams before warmth, automatic cleanup and rapid cancellation",
-    "390px full: immediate cue, decoded assets before playback, visible beams before warmth, automatic cleanup and rapid cancellation",
-    "390px quiet: immediate cue, decoded assets before playback, visible beams before warmth, automatic cleanup and rapid cancellation",
-    "Missing artwork cannot trap the theme in cool mode or leave a broken overlay"
+    "1440px: cool hold, beam before impact, legible impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts",
+    "390px: cool hold, beam before impact, legible impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts",
+    "Unavailable artwork falls back to warm day"
   ],
   "errors": [],
   "passed": true

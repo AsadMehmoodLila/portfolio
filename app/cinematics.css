@@ -1,4 +1,3 @@
-/* Layout anchors are measured from the live hero, including after scroll/resize. */
 .solar-cinematic {
   position: fixed;
   inset: 0;
@@ -6,342 +5,192 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  visibility: hidden;
+  --snap: cubic-bezier(.23, 1, .32, 1);
+  --orb: clamp(80px, 9vw, 138px);
+  --tear: clamp(130px, 16vw, 200px);
 }
-.solar-cinematic[data-placed="true"][data-started="true"] {
-  visibility: visible;
-}
-.solar-sun-position {
+.solar-cinematic[data-started="false"] { visibility: hidden; }
+.solar-cinematic[data-started="false"] * { animation-play-state: paused !important; }
+.solar-emitter, .solar-target {
   position: absolute;
+  transform: translate(-50%, -50%);
+}
+.solar-emitter {
+  z-index: 1;
   left: var(--sun-x);
   top: var(--sun-y);
-  width: 130px;
-  height: 130px;
-  transform: translate(-50%, -50%);
+  width: var(--orb);
+  height: var(--orb);
+}
+.solar-sun { width: 100%; height: 100%; animation: sun-dive 2400ms both; }
+.solar-charge {
+  position: absolute;
+  inset: 17%;
+  border: 2px solid #ec8825;
+  border-inline-color: transparent;
+  border-radius: 50%;
+  animation: draw-charge 610ms 175ms var(--snap) both;
+}
+@keyframes sun-dive {
+  0% { transform: translateY(-38vh) rotate(-36deg) scale(.22); }
+  17% { transform: translateY(4px) rotate(5deg) scale(1.06); }
+  28% { transform: rotate(12deg) scale(.78); }
+  36% { transform: translate(-5px,-4px) rotate(16deg) scale(1.24); }
+  48%, 75% { transform: rotate(27deg) scale(1); }
+  100% { transform: translateY(-38vh) rotate(54deg) scale(.42); }
+}
+@keyframes draw-charge {
+  from { opacity: 0; transform: rotate(-100deg) scale(1.9); }
+  35% { opacity: .95; }
+  to { opacity: 0; transform: rotate(30deg) scale(.72); }
+}
+.solar-beam, .solar-ray {
+  position: absolute;
+  top: var(--sun-y);
+  left: var(--sun-x);
+  width: var(--distance);
+  height: 0;
+  transform-origin: left center;
+  transform: rotate(var(--bearing));
+}
+.solar-beam i, .solar-ray i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform-origin: left center;
+}
+.solar-beam i {
+  height: 16px;
+  top: -8px;
+  clip-path: polygon(0 45%, 90% 12%, 100% 50%, 90% 88%, 0 55%);
+  background: linear-gradient(0deg, #ce540e 8%, #ffb633 37%, #fff5ce 48% 58%, #ffa223 69%, #ce540e 92%);
+  animation: lance 570ms calc(var(--impact-time) - 270ms) linear both;
+}
+@keyframes lance {
+  0% { opacity: 0; transform: scaleX(.04) scaleY(.4); }
+  12% { opacity: 1; }
+  48% { opacity: 1; transform: scaleX(1) scaleY(1.35); }
+  100% { opacity: 0; transform: scaleX(1) scaleY(.18); }
 }
 .solar-ray {
-  position: absolute;
-  left: var(--sun-x);
-  top: var(--sun-y);
-  width: var(--ray-length);
-  height: 34px;
-  transform: rotate(var(--ray-angle)) translateY(-50%);
-  transform-origin: 0 0;
+  width: 135vmax;
+  transform: rotate(calc(var(--bearing) + var(--spread)));
+  overflow: hidden;
+  height: 5px;
 }
-.solar-ray > span {
-  display: block;
-  width: 100%;
+.solar-ray i {
   height: 100%;
-  transform-origin: left center;
-  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%);
-  background: linear-gradient(
-    0deg,
-    transparent,
-    #ffb94e30 18%,
-    #ffc45eaa 43%,
-    #fff4c9 49%,
-    #fff4c9 51%,
-    #ffc45eaa 57%,
-    #ffb94e30 82%,
-    transparent
-  );
-  animation: solar-fan 2600ms linear var(--ray-delay) both;
+  background: linear-gradient(90deg, transparent 10%, #ffad4099 64%, #ffd77a 90%, #fff5bc);
+  clip-path: polygon(0 50%, 89% 10%, 100% 50%, 89% 90%);
+  width: 36%;
+  animation: solar-streak 620ms calc(765ms + var(--lag)) linear both;
 }
-.solar-warmth {
-  position: absolute;
-  inset: 0;
-  background: #f4c674;
-  clip-path: circle(0 at var(--sun-x) var(--sun-y));
-  animation: solar-colour-wave 2600ms linear both;
-}
-@keyframes solar-fan {
-  0%,
-  17% {
-    opacity: 0;
-    transform: scaleX(0.08) scaleY(0.3);
-  }
-  21% {
-    opacity: 1;
-  }
-  32%,
-  46% {
-    opacity: 0.9;
-    transform: scaleX(1) scaleY(1);
-  }
-  61%,
-  100% {
-    opacity: 0;
-    transform: scaleX(1) scaleY(0.3);
-  }
-}
-@keyframes solar-colour-wave {
-  0%,
-  39% {
-    opacity: 0;
-    clip-path: circle(0 at var(--sun-x) var(--sun-y));
-  }
-  43% {
-    opacity: 0.38;
-  }
-  52% {
-    opacity: 0.38;
-    clip-path: circle(150vmax at var(--sun-x) var(--sun-y));
-  }
-  63%,
-  100% {
-    opacity: 0;
-    clip-path: circle(150vmax at var(--sun-x) var(--sun-y));
-  }
-}
-.solar-sun {
-  width: 100%;
-  height: 100%;
-  animation: solar-orb-flight 2600ms linear both;
-}
-.solar-beam {
-  position: absolute;
-  left: var(--sun-x);
-  top: var(--sun-y);
-  width: var(--beam-length);
-  height: 44px;
-  transform: rotate(var(--beam-angle)) translateY(-50%);
-  transform-origin: 0 0;
-}
-.solar-beam-core {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  clip-path: polygon(0 47%, 100% 10%, 100% 90%, 0 53%);
-  background: linear-gradient(
-    0deg,
-    transparent 12%,
-    #ffa92b80 35%,
-    #fffbd3 49%,
-    #fffbd3 51%,
-    #ffa92b80 65%,
-    transparent 88%
-  );
-  animation: solar-lance 2600ms linear both;
+@keyframes solar-streak {
+  from { transform: translateX(-100%); opacity: 0; }
+  20%, 60% { opacity: .94; }
+  to { transform: translateX(300%); opacity: 0; }
 }
 .solar-target {
-  position: absolute;
-  width: var(--hole-size);
-  height: var(--hole-size);
   left: var(--impact-x);
   top: var(--impact-y);
-  transform: translate(-50%, -50%);
+  width: var(--tear);
+  height: var(--tear);
 }
 .solar-portal {
   position: absolute;
   inset: 0;
-  animation: tear-open 2600ms linear both;
-}
-.solar-portal img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(3px 9px 13px #0005);
+  filter: drop-shadow(2px 6px 6px #361b1340);
+  animation: fracture 1430ms var(--impact-time) both;
 }
-.solar-impact-ring {
+@keyframes fracture {
+  0% { opacity: 0; transform: rotate(-7deg) scale(.45,.18); }
+  9% { opacity: 1; transform: rotate(2deg) scale(1.12,1.03); }
+  20%, 76% { opacity: 1; transform: none; }
+  89% { opacity: 1; transform: scale(.8,.25); }
+  100% { opacity: 0; transform: scale(.3,.03); }
+}
+.solar-shock {
   position: absolute;
-  inset: 16%;
+  inset: 15%;
+  border: 3px solid #ffab3d;
   border-radius: 50%;
-  border: 1px solid #ae5d20;
-  animation: tear-impact 2600ms linear both;
+  animation: pressure-ring 400ms var(--impact-time) var(--snap) both;
+}
+@keyframes pressure-ring {
+  from { opacity: 0; transform: scale(.72); }
+  15% { opacity: .9; }
+  to { opacity: 0; transform: scale(1.85); }
+}
+.solar-spark { position: absolute; inset: 50%; transform: rotate(var(--angle)); }
+.solar-spark i {
+  position: absolute;
+  width: 15px;
+  height: 6px;
+  clip-path: polygon(0 66%, 62% 0, 100% 47%, 73% 100%);
+  background: #e49637;
+  animation: stone-chip 470ms var(--impact-time) var(--snap) both;
+}
+@keyframes stone-chip {
+  from { opacity: 0; transform: translateX(22px); }
+  12% { opacity: 1; }
+  to { opacity: 0; transform: translateX(var(--reach)) rotate(68deg) scale(.6); }
+}
+.solar-warmth {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--impact-x) var(--impact-y), transparent 10%, #ffd49980 53%, transparent 75%);
+  animation: heat-front 550ms var(--impact-time) both;
+}
+@keyframes heat-front {
+  from { opacity: 0; clip-path: circle(0 at var(--impact-x) var(--impact-y)); }
+  35% { opacity: .85; }
+  to { opacity: 0; clip-path: circle(135vmax at var(--impact-x) var(--impact-y)); }
 }
 .solar-projectile {
   position: absolute;
-  left: 50%;
-  top: 14%;
-  width: min(330px, 86vw);
-  margin-left: calc(min(330px, 86vw) / -2);
-  perspective: 500px;
-  animation: strike-type 2600ms linear both;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: deflect-type 1510ms calc(var(--impact-time) - 215ms) linear both;
 }
 .solar-quote {
+  color: #241913;
   text-align: center;
-  transform: rotate(-6deg);
+  text-transform: uppercase;
+  font-family: var(--font-display), sans-serif;
+  font-style: italic;
+  line-height: .91;
+  transform: translateY(-10%) rotate(-8deg);
+}
+.solar-quote span {
+  display: table;
+  margin: 0 auto 4px;
+  background: #28201c;
+  color: #ffe5aa;
+  padding: 4px 9px;
+  font-size: clamp(.68rem, 1vw, .84rem);
+  font-weight: 700;
+  letter-spacing: .12em;
 }
 .solar-quote strong {
   display: block;
-  color: #26180c;
-  font: italic 700 clamp(1.45rem, 2.2vw, 2rem) / 0.97 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -0.025em;
-  -webkit-text-stroke: 5px #fff1cf;
+  font-size: clamp(2.15rem, 4vw, 3.6rem);
+  letter-spacing: -.04em;
+  color: #fff2c5;
+  -webkit-text-stroke: 5px #2a1c13;
   paint-order: stroke fill;
-  text-shadow:
-    1px 3px 0 #ffad62,
-    2px 8px 12px #0003;
+  text-shadow: 2px 4px #2a1c13, 4px 6px #f69232;
 }
-.solar-quote strong span {
-  font-size: 1.3em;
+@keyframes deflect-type {
+  0% { opacity: 0; transform: translate(65vw,-65vh) rotate(178deg) scale(.48); }
+  5% { opacity: 1; }
+  14% { transform: translateY(4%) rotate(-5deg) scale(1.13,.93); }
+  25%, 78% { opacity: 1; transform: none; }
+  84% { transform: translateY(-4%) rotate(-9deg) scale(1.06); }
+  100% { opacity: 0; transform: translateY(3%) rotate(110deg) scale(.045); }
 }
-@keyframes solar-orb-flight {
-  0% {
-    transform: translateY(-45vh) scale(0.18) rotate(-35deg);
-    opacity: 0;
-  }
-  3% {
-    opacity: 1;
-  }
-  14% {
-    transform: translateY(3px) scale(1.08) rotate(8deg);
-    opacity: 1;
-  }
-  20%,
-  63% {
-    transform: translateY(0) scale(1) rotate(0);
-    opacity: 1;
-  }
-  83%,
-  100% {
-    transform: translateY(-48vh) scale(0.18) rotate(35deg);
-    opacity: 0;
-  }
-}
-@keyframes solar-lance {
-  0%,
-  15% {
-    opacity: 0;
-    transform: scaleX(0.1) scaleY(0.3);
-  }
-  22%,
-  36% {
-    opacity: 1;
-    transform: scaleX(1) scaleY(1);
-  }
-  48%,
-  100% {
-    opacity: 0;
-    transform: scaleX(1) scaleY(0.1);
-  }
-}
-@keyframes tear-open {
-  0%,
-  25% {
-    opacity: 0;
-    transform: scale(0.65);
-  }
-  29% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  35%,
-  79% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  91%,
-  100% {
-    opacity: 0;
-    transform: scale(0.45);
-  }
-}
-@keyframes strike-type {
-  0%,
-  17% {
-    transform: translate(65vw, -70vh) rotate(-610deg) scale(0.5);
-    opacity: 0;
-  }
-  19% {
-    opacity: 1;
-  }
-  27% {
-    transform: translate(0, -24px) rotate(10deg) scale(1.08);
-    opacity: 1;
-  }
-  34%,
-  63% {
-    transform: translate(0, -36px) rotate(0) scale(1);
-    opacity: 1;
-  }
-  69% {
-    transform: translate(0, -15px) rotate(30deg) scale(0.85);
-    opacity: 1;
-  }
-  80% {
-    transform: translate(0, 65px) rotate(300deg) scale(0.08);
-    opacity: 0.6;
-  }
-  84%,
-  100% {
-    transform: translate(0, 70px) rotate(370deg) scale(0.035);
-    opacity: 0;
-  }
-}
-@keyframes tear-impact {
-  0%,
-  26% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  28% {
-    opacity: 0.8;
-    transform: scale(0.9);
-  }
-  40%,
-  100% {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-.solar-cinematic[data-motion="reduced"] * {
-  animation: none !important;
-}
-.solar-cinematic[data-motion="reduced"] .solar-impact-ring {
-  display: none;
-}
-.solar-cinematic[data-motion="reduced"] .solar-warmth {
-  display: none;
-}
-.solar-cinematic[data-motion="reduced"] .solar-ray > span,
-.solar-cinematic[data-motion="reduced"] .solar-beam-core {
-  opacity: 0;
-  transform: none;
-}
-.solar-cinematic[data-motion="reduced"][data-phase="beams"] .solar-ray > span,
-.solar-cinematic[data-motion="reduced"][data-phase="impact"] .solar-ray > span,
-.solar-cinematic[data-motion="reduced"][data-phase="beams"] .solar-beam-core,
-.solar-cinematic[data-motion="reduced"][data-phase="impact"] .solar-beam-core {
-  opacity: 0.7;
-}
-.solar-cinematic[data-motion="reduced"] .solar-sun {
-  opacity: 1;
-  transform: none;
-}
-.solar-cinematic[data-motion="reduced"] .solar-sun-position {
-  width: 85px;
-  height: 85px;
-}
-.solar-cinematic[data-motion="reduced"] .solar-portal,
-.solar-cinematic[data-motion="reduced"] .solar-projectile {
-  opacity: 0;
-  transform: none;
-}
-.solar-cinematic[data-motion="reduced"][data-phase="impact"] .solar-portal,
-.solar-cinematic[data-motion="reduced"][data-phase="impact"] .solar-projectile {
-  opacity: 1;
-}
-.solar-cinematic[data-motion="reduced"][data-phase="consuming"] .solar-portal {
-  opacity: 1;
-}
-.solar-cinematic[data-motion="reduced"][data-phase="closing"] .solar-sun {
-  opacity: 0;
-}
-@media (max-width: 700px) {
-  .solar-sun-position {
-    width: 105px;
-    height: 105px;
-  }
-  .solar-quote strong {
-    font-size: 1.55rem;
-  }
-  .flyby-still > .fighter-sprite {
-    transform: scale(0.62);
-  }
-}
-
-.solar-cinematic[data-started="false"] * {
-  animation-play-state: paused !important;
+@media (prefers-reduced-motion: reduce) {
+  .solar-cinematic { display: none; }
 }
