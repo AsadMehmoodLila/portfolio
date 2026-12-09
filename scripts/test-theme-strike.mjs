@@ -10,6 +10,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 });
     page.on("pageerror", error => report.errors.push(error.message));
     await page.goto(origin, { waitUntil: "networkidle" });
+    if (width === 390) await page.locator("#services").evaluate(el => el.scrollIntoView({behavior: "instant"}));
     const day = page.getByRole("button", { name: "Switch to day mode" });
     const night = page.getByRole("button", { name: "Switch to night mode" });
     const activate = button => width === 390 ? button.tap() : button.click();
@@ -38,6 +39,19 @@ try {
       const hole = document.querySelector(".solar-portal");
       return text && hole && Number(getComputedStyle(text).opacity) > .95 && Number(getComputedStyle(hole).opacity) > .95;
     });
+    const placement = await overlay.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const nav = document.querySelector(".header-inner").getBoundingClientRect();
+      const header = el.closest("header")?.getBoundingClientRect();
+      const veil = getComputedStyle(document.body, "::before");
+      return {
+        inStrip: header && box.top >= nav.bottom - 1 && box.bottom <= header.bottom + 1,
+        clipped: getComputedStyle(el).overflow === "hidden",
+        behindText: veil.zIndex === "-1",
+        shrinking: veil.animationName === "drain-palette" && veil.maskImage.includes("day-vortex.svg"),
+      };
+    });
+    assert(Object.values(placement).every(Boolean), JSON.stringify(placement));
     const quote = await page.locator(".solar-quote").boundingBox();
     assert(quote.x >= 0 && quote.x + quote.width <= width);
     assert.equal(await overlay.evaluate(el => getComputedStyle(el).pointerEvents), "none");
@@ -73,7 +87,7 @@ try {
     assert.equal(await phase(), "warm");
     await page.waitForTimeout(3100);
     assert.equal(await overlay.count(), 0);
-    report.checks.push(width + "px: cool hold, fighter returns the beam before warmth, shades fly off, punchline appears, impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts");
+    report.checks.push(width + "px: cool hold, fighter returns the beam before warmth, shades fly off, punchline stays inside the navigation strip, spiral drains behind page text, warm finish, cancellation, keyboard and reduced-motion shortcuts");
     await page.close();
   }
 

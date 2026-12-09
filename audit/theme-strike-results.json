@@ -1,7 +1,7 @@
 {
   "checks": [
-    "1440px: cool hold, fighter returns the beam before warmth, shades fly off, punchline appears, impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts",
-    "390px: cool hold, fighter returns the beam before warmth, shades fly off, punchline appears, impact inside viewport, warm finish, cancellation, keyboard and reduced-motion shortcuts",
+    "1440px: cool hold, fighter returns the beam before warmth, shades fly off, punchline stays inside the navigation strip, spiral drains behind page text, warm finish, cancellation, keyboard and reduced-motion shortcuts",
+    "390px: cool hold, fighter returns the beam before warmth, shades fly off, punchline stays inside the navigation strip, spiral drains behind page text, warm finish, cancellation, keyboard and reduced-motion shortcuts",
     "Unavailable artwork falls back to warm day"
   ],
   "errors": [],

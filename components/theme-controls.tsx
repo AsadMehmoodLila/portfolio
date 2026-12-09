@@ -4,8 +4,11 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Moon, Sun } from "@phosphor-icons/react";
 import { SunCinematic } from "@/components/portfolio/sun-cinematic";
@@ -16,6 +19,9 @@ const ThemeContext = createContext({
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const previousPath = useRef(path);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [night, setNight] = useState(true);
   const [strike, setStrike] = useState(0);
   const [dayPhase, setDayPhase] = useState<"cool" | "warm">("warm");
@@ -31,6 +37,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         sessionStorage.removeItem(key);
     } catch {}
   }, []);
+  useEffect(() => {
+    setSlot(document.getElementById("day-scene-slot"));
+    if (previousPath.current !== path) {
+      setSequence(0);
+      setStrike(0);
+      setDayPhase("warm");
+      previousPath.current = path;
+    }
+  }, [path]);
   const warmPage = useCallback(() => setDayPhase("warm"), []);
   const finishStrike = useCallback(() => setStrike(0), []);
   useEffect(() => {
@@ -75,12 +90,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      {strike > 0 && !night && (
+      {strike > 0 && !night && slot && createPortal(
         <SunCinematic
           key={strike}
           onWarm={warmPage}
           onComplete={finishStrike}
-        />
+        />, slot
       )}
     </ThemeContext.Provider>
   );

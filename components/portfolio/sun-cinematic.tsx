@@ -45,14 +45,18 @@ export function SunCinematic({ onWarm, onComplete }: {
       const node = root.current;
       if (!node) return;
       const w = node.clientWidth, h = node.clientHeight;
-      const hero = document.querySelector(".hero")?.getBoundingClientRect();
-      const stage = document.querySelector(".hero-visual")?.getBoundingClientRect();
-      const inHero = hero && hero.bottom > h * 0.36 && hero.top < h * 0.4;
-      const mobile = w <= 700;
-      const sunX = mobile ? 62 : Math.max(64, (inHero ? hero.left : w * 0.12) + 44);
-      const sunY = Math.min(h * 0.29, mobile ? 118 : 146);
-      const x = mobile ? w * 0.41 : inHero && stage ? Math.min(w * 0.49, stage.left - 104) : w * 0.48;
-      const y = mobile ? h * 0.72 : inHero ? Math.max(h * 0.43, Math.min(hero.bottom - 30, h * 0.73)) : h * 0.6;
+      const span = Math.min(580, w);
+      const start = (w - span) / 2;
+      const sunX = start + span * .14;
+      const sunY = h * .52;
+      const x = start + span * .77;
+      const y = h * .59;
+      const bounds = node.getBoundingClientRect();
+      const html = document.documentElement;
+      const cx = bounds.left + x, cy = bounds.top + y;
+      html.style.setProperty("--well-x", cx + "px");
+      html.style.setProperty("--well-y", cy + "px");
+      html.style.setProperty("--well-radius", Math.ceil(Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy))) + "px");
       const dx = x - sunX, dy = y - sunY;
       for (const [key, value] of Object.entries({
         "--sun-x": sunX + "px", "--sun-y": sunY + "px",
@@ -63,20 +67,36 @@ export function SunCinematic({ onWarm, onComplete }: {
       })) node.style.setProperty(key, value);
     };
     place();
+    const observer = new ResizeObserver(place);
+    if (root.current) observer.observe(root.current);
     window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place);
+      for (const key of ["--well-x", "--well-y", "--well-radius"])
+        document.documentElement.style.removeProperty(key);
+    };
   }, []);
 
   useEffect(() => {
     if (!started) return;
-    const impact = window.setTimeout(onWarm, reboundMs);
+    const impact = window.setTimeout(() => {
+      document.documentElement.dataset.solarDrain = "active";
+      onWarm();
+    }, reboundMs);
     const end = window.setTimeout(onComplete, 3440);
-    return () => { clearTimeout(impact); clearTimeout(end); };
+    return () => {
+      clearTimeout(impact);
+      clearTimeout(end);
+      delete document.documentElement.dataset.solarDrain;
+    };
   }, [started, onWarm, onComplete]);
 
   return (
     <div ref={root} className="solar-cinematic" data-started={started} aria-hidden="true">
-      <div className="solar-warmth" />
+      <div className="solar-strip-veil" />
       <div className="solar-emitter">
         <div className="solar-charge" />
         <div className="sun-actor">
@@ -92,6 +112,16 @@ export function SunCinematic({ onWarm, onComplete }: {
       <div className="solar-beam"><i /><b className="solar-return" /></div>
       <div className="solar-target">
         <img className="solar-portal" src="/media/vfx/screen-tear.webp" alt="" width={640} height={640} />
+        <div className="solar-disc">
+          <svg viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="18" fill="#100e16" />
+            <g strokeLinecap="round">
+              <path d="M5 50C8 16 61 4 79 27C94 49 66 68 50 57" stroke="#fef9e8" strokeWidth="3"/>
+              <path d="M95 50C92 84 39 96 21 73C6 51 34 32 50 43" stroke="#afc4da" strokeWidth="3"/>
+              <path d="M10 64C9 90 70 102 87 69" stroke="#ffcc79" strokeWidth="2"/>
+            </g>
+          </svg>
+        </div>
         <div className="solar-shock" />
         {sparks.map((angle, i) => (
           <div key={angle} className="solar-spark" style={{ "--angle": angle + "deg", "--reach": 55 + (i % 4) * 17 + "px" } as CSSProperties}><i /></div>

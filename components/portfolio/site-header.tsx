@@ -108,6 +108,7 @@ export function SiteHeader() {
           ))}
         </nav>
       </noscript>
+      <div id="day-scene-slot" />
     </header>
   );
 }

@@ -12,7 +12,7 @@ const heroes = [
   { id: "martial-hero-2", frames: 4 },
   { id: "medieval-warrior-pack", frames: 4 },
 ] as const;
-const targets = "a.button,a.link-action,.mobile-navigation a,button:not(.character-canvas):not([disabled]),summary";
+const targets = "a.button,a.link-action,.mobile-navigation a,button:not(.character-canvas):not(.theme-toggle):not([disabled]),summary";
 type Mode = "hover" | "drop" | "dash";
 type Cameo = {
   id: string; frames: number; x: number; y: number; quiet: boolean;
